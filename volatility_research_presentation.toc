@@ -1,0 +1,4 @@
+\beamer@sectionintoc {1}{研究背景与目的}{3}{0}{1}
+\beamer@sectionintoc {2}{研究方法}{4}{0}{2}
+\beamer@sectionintoc {3}{实证结果}{11}{0}{3}
+\beamer@sectionintoc {4}{研究结论}{19}{0}{4}

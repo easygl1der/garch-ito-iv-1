@@ -1,0 +1,10 @@
+2025-04-24 15:32:03,496 - DEBUG - bib4llm.cli - Running command: E:\Scripts\bib4llm convert 标普500-2025年4月VIX-Google-文档.pdf
+2025-04-24 15:32:03,647 - INFO - bib4llm.process_bibliography - Initialized BibliographyProcessor for D:\桌面\资料\大创\论文复现\标普500-2025年4月VIX-Google-文档.pdf
+2025-04-24 15:32:03,647 - INFO - bib4llm.process_bibliography - Output directory: D:\桌面\资料\大创\论文复现\标普500-2025年4月VIX-Google-文档-bib4llm
+2025-04-24 15:32:03,648 - DEBUG - bib4llm.process_bibliography - Database initialized successfully
+2025-04-24 15:32:03,650 - INFO - bib4llm.process_bibliography - Processing PDF: D:\桌面\资料\大创\论文复现\标普500-2025年4月VIX-Google-文档.pdf with key: 标普500-2025年4月VIX-Google-文档
+2025-04-24 15:32:03,737 - DEBUG - bib4llm.process_bibliography - Symlink failed, creating copy instead: [WinError 1314] 客户端没有所需的特权。: 'D:\\桌面\\资料\\大创\\论文复现\\标普500-2025年4月VIX-Google-文档.pdf' -> 'D:\\桌面\\资料\\大创\\论文复现\\标普500-2025年4月VIX-Google-文档-bib4llm\\标普500-2025年4月VIX-Google-文档\\标普500-2025年4月VIX-Google-文档.pdf'
+2025-04-24 15:32:03,740 - DEBUG - bib4llm.process_bibliography - Created copy for processing: D:\桌面\资料\大创\论文复现\标普500-2025年4月VIX-Google-文档-bib4llm\标普500-2025年4月VIX-Google-文档\标普500-2025年4月VIX-Google-文档.pdf
+2025-04-24 15:32:04,707 - DEBUG - bib4llm.process_bibliography - Cleaned up temporary PDF copy: D:\桌面\资料\大创\论文复现\标普500-2025年4月VIX-Google-文档-bib4llm\标普500-2025年4月VIX-Google-文档\标普500-2025年4月VIX-Google-文档.pdf
+2025-04-24 15:32:04,739 - INFO - bib4llm.process_bibliography - Successfully processed PDF: D:\桌面\资料\大创\论文复现\标普500-2025年4月VIX-Google-文档.pdf
+2025-04-24 15:32:04,739 - INFO - bib4llm.process_bibliography - Successfully processed PDF: D:\桌面\资料\大创\论文复现\标普500-2025年4月VIX-Google-文档.pdf

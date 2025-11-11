@@ -1,0 +1,4 @@
+\beamer@sectionintoc {1}{Background and Objectives}{3}{0}{1}
+\beamer@sectionintoc {2}{Methodology}{4}{0}{2}
+\beamer@sectionintoc {3}{Empirical Results}{11}{0}{3}
+\beamer@sectionintoc {4}{Conclusion}{19}{0}{4}

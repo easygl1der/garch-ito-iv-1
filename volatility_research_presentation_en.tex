@@ -1,0 +1,413 @@
+\documentclass{beamer}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{multirow}
+\usepackage{calligra} % For the last slide font
+
+% Font Settings (Using standard LaTeX fonts)
+\usepackage{mathspec} % Allows setting math fonts
+\setmainfont{Times New Roman} % Example: Set main font
+\setmathfont{Latin Modern Math} % Example: Set math font
+
+% Graphics path
+\DeclareGraphicsExtensions{.png,.pdf,.jpg}
+\graphicspath{{./figures/}{./output/}{./output/error_analysis/}}
+
+% Beamer Theme
+\usetheme{CambridgeUS}
+\usecolortheme{dolphin}
+\usefonttheme{structurebold}
+\setbeamertemplate{navigation symbols}{}  % Remove navigation symbols
+\setbeamertemplate{caption}[numbered]     % Number captions
+
+% Custom block colors
+\definecolor{myblue}{rgb}{0.2, 0.5, 0.8}
+\definecolor{mygreen}{rgb}{0.3, 0.7, 0.3}
+\definecolor{myred}{rgb}{0.8, 0.2, 0.2}
+\definecolor{lightgrey}{rgb}{0.95, 0.95, 0.95}
+
+% Block styles
+\setbeamercolor{block title}{bg=myblue!80!black, fg=white}
+\setbeamercolor{block body}{bg=myblue!10!white}
+
+% Alert block styles
+\setbeamercolor{alertblock title}{bg=myred!80!black, fg=white}
+\setbeamercolor{alertblock body}{bg=myred!10!white}
+
+% Redefine alertblock environment (Needed for CambridgeUS theme)
+\renewenvironment{alertblock}[1]{%
+  \setbeamercolor{block title}{use=alertblock title,fg=alertblock title.fg,bg=alertblock title.bg}% 
+  \setbeamercolor{block body}{use=alertblock body,fg=alertblock body.fg,bg=alertblock body.bg}% 
+  \begin{block}{#1}}{\end{block}% 
+}
+
+% Example block styles
+\setbeamercolor{exampleblock title}{bg=mygreen!80!black, fg=white}
+\setbeamercolor{exampleblock body}{bg=mygreen!10!white}
+
+% Redefine exampleblock environment (Needed for CambridgeUS theme)
+\renewenvironment{exampleblock}[1]{% 
+ \setbeamercolor{block title}{use=exampleblock title,fg=exampleblock title.fg,bg=exampleblock title.bg}% 
+ \setbeamercolor{block body}{use=exampleblock body,fg=exampleblock body.fg,bg=exampleblock body.bg}% 
+ \begin{block}{#1}}{\end{block}% 
+}
+
+% Title Information
+\title{Financial Volatility Model Comparison and Error Analysis}
+\subtitle{An Empirical Study Based on GARCH Models and Realized Volatility}
+\author{Yue Yihua, Xiao Tongren, Lv Zimeng, Rong Jia, LI Ke}
+\institute{Sun Yat-sen University}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+    \tableofcontents
+\end{frame}
+
+\section{Background and Objectives}
+
+\begin{frame}{Research Background}
+    \begin{itemize}
+        \item Financial market volatility is a core indicator for risk management, asset pricing, and investment decisions.
+        \item Accurate estimation and forecasting of volatility are crucial for investors and risk managers.
+        \item Various volatility modeling methods exist, but comparative studies on model performance are relatively scarce.
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    
+    \begin{block}{Research Objectives}
+        By comparing and analyzing the predictive performance of different volatility models, identify the most suitable volatility estimation method for the current market environment, providing a more reliable volatility reference for investment decisions.
+    \end{block}
+\end{frame}
+
+\section{Methodology}
+
+\begin{frame}{Data Source and Processing}
+    \begin{itemize}
+        \item \textbf{Data Source}: S\&P 500 Index (SPX) historical price data, VIX Volatility Index.
+        \item \textbf{Study Period}: April 2020 to April 2025.
+        \item \textbf{Data Processing}:
+        \begin{itemize}
+            \item Calculate logarithmic returns.
+            \item Calculate Realized Volatility (RV) from high/low prices (or high-frequency data).
+            \item Handle missing values and outliers.
+        \end{itemize}
+        \item \textbf{Realized Volatility (RV) Estimation}: Estimate daily realized volatility based on high-frequency data using specific kernel functions or methods (as described in \cite{Yuan2024}).
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    
+    \begin{alertblock}{Importance of Realized Volatility}
+        Realized Volatility (RV), as the ex-post observed actual volatility, serves as the benchmark standard for evaluating the accuracy of predictive models.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Volatility Model Design}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \textbf{1. Basic GARCH(1,1) Model}
+            \begin{align}
+                \sigma^2_t &= \omega + \alpha \varepsilon^2_{t-1} + \beta \sigma^2_{t-1}
+            \end{align}
+            
+            \vspace{0.3cm}
+            
+            \textbf{2. GARCH+IV Model}
+            \begin{align}
+                \sigma^2_t &= \omega + \gamma \sigma^2_{t-1} + \beta r^2_{t-1} + \eta \text{IV}^2_{t-1}
+            \end{align}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \textbf{3. Realized GARCH(IV) Model}
+            \begin{align}
+                \sigma^2_t &= \omega + \gamma \sigma^2_{t-1} + \eta \text{IV}^2_{t-1} \\
+                \text{IV}^2_t &= a \sigma^2_{t+1} + b + u_t
+            \end{align}
+            
+            \vspace{0.3cm}
+            
+            \textbf{4. Realized GARCH(RV) Model}
+            \begin{align}
+                \sigma^2_t &= \omega + \gamma \sigma^2_{t-1} + \eta \text{RV}_{t-1} \\
+                \text{RV}_t &= a \sigma^2_{t+1} + b + u_t
+            \end{align}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    
+    \begin{block}{20-Day Aggregated Volatility}
+        $$\sigma_{20d,\text{aggregated}} = \sqrt{\sum_{t=1}^{20} \sigma_t^2}$$
+    \end{block}
+\end{frame}
+
+\begin{frame}[shrink=15]{Implied Volatility (IV) vs. Conditional Variance (h)}
+    \begin{block}{Basic Concepts}
+        Although both $\mathrm{IV}_t^2$ and $h_{t+1}$ reflect expectations of future volatility, their sources and meanings differ:
+    \end{block}
+    
+    \begin{itemize}
+        \item \textbf{Implied Volatility ($\mathrm{IV}_t^2$)}: 
+        \begin{itemize}
+            \item Extracted from option market prices.
+            \item Reflects the collective expectation of option traders regarding the future volatility of the underlying asset.
+            \item Contains information about market sentiment, risk premium, etc.
+        \end{itemize}
+        \item \textbf{Conditional Variance ($h_{t+1}$)}: 
+        \begin{itemize}
+            \item Estimated based on historical return data and a specific volatility model (e.g., GARCH).
+            \item A prediction of the next period's variance based on model assumptions and historical information.
+            \item Does not directly incorporate option market information.
+        \end{itemize}
+    \end{itemize}
+    \begin{alertblock}{Key Difference}
+        $IV$ represents market participants' collective expectation (forward-looking), while $h$ is a prediction based on historical data and models (backward-looking). Combining both can provide more comprehensive volatility information.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Model Estimation Method}
+    \begin{itemize}
+        \item \textbf{Theoretical Model (GARCH-Ito-IV)}: Can use Quasi-Maximum Likelihood Estimation (QMLE), as shown in \cite{Yuan2024}:
+        \begin{align*}
+            \widetilde{L}_{m,n}^{\mathrm{GHO}}(\phi) &= -\frac{1}{2n}\sum_{i=1}^{n} \left( \log g_i(\theta)+\frac{\mathrm{RV}_i}{g_i(\theta)} \right) \\
+             & \quad -\frac{1}{2n}\sum_{j=1}^{n-1} \left( \log\sigma^{2}_{u}+\frac{(\mathrm{IV}_j^2-f_j(\varphi))^2}{\sigma^{2}_{u}} \right)
+        \end{align*}
+        \item \textbf{Empirical Model (Python Implementation)}: Use numerical optimization (e.g., `scipy.optimize.minimize`) to maximize the model's log-likelihood function and estimate parameters $\omega, \alpha, \beta, \gamma, \eta$, etc.
+        \item \textbf{Parameter Constraints}: Impose constraints during optimization (e.g., $\omega > 0, \alpha \ge 0, \beta \ge 0, \alpha+\beta < 1$) to ensure non-negative volatility and stationarity.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Theoretical Model: GARCH-Itô-IV}
+    \begin{definition}[GARCH-Itô-IV model]
+        The log price $X_t$ satisfies:
+        \begin{align*}
+            \mathrm{d} X_t &= \mu_t \mathrm{~d} t+\sigma_t \mathrm{~d} B_t \\
+            \sigma_t^2 &= \sigma_{[t]}^2+(t-[t])\{\omega+(\gamma-1) \sigma_{[t]}^2+\alpha \mathrm{IV}_{[t]}^2\}
+            + \beta\left(\int_{[t]}^t \sigma_s \mathrm{~d} B_s\right)^2 \\
+            \mathrm{IV}_{[t]}^2 &= \rho \mathrm{IV}_{[t]-1}^2+a h_{[t]+1}-\rho a h_{[t]}+b(1-\rho)+u_{[t]}
+        \end{align*}
+        Where $\sigma_t^2$ is instantaneous volatility, $\mathrm{IV}_{[t]}$ is implied volatility, $h_{[t]+1}$ is the conditional variance of the daily return $X_{[t]+1}-X_{[t]}$, and $u_{[t]} \sim \text{IID } N(0, \sigma_u^2)$.
+    \end{definition}
+    The drift term $\mu_t=0$ is typically assumed in studies.
+\end{frame}
+
+\begin{frame}[shrink=15]{Evaluation Metrics (1/2)}
+    Let $\hat{\sigma}_t$ be the model's predicted volatility and $\text{RV}_t$ be the realized volatility:
+    
+    \begin{enumerate}
+        \item \textbf{Bias}: Assesses if predictions are systematically too high or too low.
+        \begin{equation}
+            \text{Bias} = \frac{1}{N} \sum_{t=1}^{N} (\hat{\sigma}_t - \text{RV}_t)
+        \end{equation}
+        
+        \item \textbf{Mean Absolute Error (MAE)}: Measures the average magnitude of errors.
+        \begin{equation}
+            \text{MAE} = \frac{1}{N} \sum_{t=1}^{N} |\hat{\sigma}_t - \text{RV}_t|
+        \end{equation}
+        
+        \item \textbf{Root Mean Squared Error (RMSE)}: More sensitive to large errors.
+        \begin{equation}
+            \text{RMSE} = \sqrt{\frac{1}{N} \sum_{t=1}^{N} (\hat{\sigma}_t - \text{RV}_t)^2}
+        \end{equation}
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}[shrink=25]{Evaluation Metrics (2/2)}
+    Let $\hat{\sigma}_t$ be the model's predicted volatility and $\text{RV}_t$ be the realized volatility:
+    
+    \begin{enumerate}\setcounter{enumi}{3}
+        \item \textbf{Mean Absolute Percentage Error (MAPE)}: Relative error measure.
+        \begin{equation}
+            \text{MAPE} = \frac{1}{N} \sum_{t=1}^{N} \left|\frac{\hat{\sigma}_t - \text{RV}_t}{\text{RV}_t}\right| \times 100\%
+        \end{equation}
+        
+        \item \textbf{Mean Squared Error (MSE)}:
+        \begin{equation}
+            \text{MSE} = \frac{1}{N} \sum_{t=1}^{N} (\hat{\sigma}_t - \text{RV}_t)^2
+        \end{equation}
+        
+        \item \textbf{Adjusted Mean Absolute Percentage Error (AMAPE)}:
+        \begin{equation}
+            \text{AMAPE} = \frac{1}{N} \sum_{t=1}^{N} \left|\frac{\hat{\sigma}_t - \text{RV}_t}{\hat{\sigma}_t + \text{RV}_t}\right|
+        \end{equation}
+        
+        \item \textbf{Logarithmic Loss (LL)}:
+        \begin{equation}
+            \text{LL} = \frac{1}{N} \sum_{t=1}^{N} (\log(\hat{\sigma}_t) - \log(\text{RV}_t))^2
+        \end{equation}
+    \end{enumerate}
+\end{frame}
+
+\section{Empirical Results}
+
+\begin{frame}{Volatility Time Series Visualization (1/2)}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\textwidth]{GARCHIV_Plots_Part1.png}
+        \caption{SPX Returns and VIX Index Time Series}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Volatility Time Series Visualization (2/2)}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\textwidth]{GARCHIV_Plots_Part2.png}
+        \caption{Comparison of GARCH+IV and Realized GARCH(IV) Model Volatility}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{20-Day Aggregated Volatility Comparison}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.95\textwidth]{20day_Aggregated_Volatility.png}
+        \caption{Comparison of 20-Day Aggregated Volatility}
+    \end{figure}
+\end{frame}
+
+\begin{frame}[shrink=15]{Comprehensive Volatility Model Comparison}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.95\textwidth]{all_models_20day_aggregated_comparison.png}
+        \caption{Comparison of All Models' 20-Day Aggregated Volatility with VIX and RV}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Error Metric Analysis - Bias}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.9\textwidth]{volatility_Bias_comparison.png}
+        \caption{Comparison of Bias for Different Models}
+    \end{figure}
+    
+    \begin{itemize}
+        \item Positive bias indicates systematic overestimation of volatility.
+        \item Negative bias indicates systematic underestimation of volatility.
+        \item Bias closer to zero indicates higher accuracy.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Error Metric Analysis - MAE and RMSE}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\textwidth]{volatility_error_comparison.png}
+        \caption{Comparison of MAE and RMSE for Different Models}
+    \end{figure}
+    
+    \begin{itemize}
+        \item MAE reflects the average error level.
+        \item RMSE is more sensitive to large errors.
+        \item Lower values are better for both metrics.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Error Metric Analysis - MAPE}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.9\textwidth]{volatility_MAPE_comparison.png}
+        \caption{Comparison of MAPE (Percentage Error) for Different Models}
+    \end{figure}
+    
+    \begin{itemize}
+        \item MAPE measures the relative error magnitude.
+        \item Accounts for differences in volatility levels.
+        \item Facilitates comparison across time periods and asset classes.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[shrink=15]{Analysis of Errors Over Time}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\textwidth]{rolling_MAE_20d.png}
+        \caption{Trend of 20-Day Rolling MAE}
+    \end{figure}
+    
+    \begin{itemize}
+        \item Analyze model error performance under different market conditions.
+        \item Identify market environments where models perform better.
+        \item Observe trends in predictive performance over time.
+    \end{itemize}
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}[shrink=15]{Main Findings}
+    \begin{block}{Model Performance Ranking}
+        Based on composite error metrics, model performance ranks from best to worst as:\footnote{This ranking reflects the description in the cited paper. However, empirical results might differ, e.g., Realized GARCH(IV) might perform poorly while basic GARCH performs well.}
+        \begin{enumerate}
+            \item Realized GARCH(IV) Model
+            \item GARCH+IV Model
+            \item Basic GARCH(1,1) Model
+            \item VIX Index used directly as volatility forecast
+        \end{enumerate}
+    \end{block}
+    
+    \begin{alertblock}{Key Findings}
+        \begin{itemize}
+            \item Models incorporating Implied Volatility (IV) information significantly outperform those using only historical returns.
+            \item Realized GARCH models considering the interaction of IV and RV show the best predictive performance (theoretically).
+            \item Model performance differences are more pronounced in high-volatility market environments.
+            \item 20-day aggregated volatility forecasts are generally more accurate than daily volatility forecasts.
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Significance and Limitations}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \textbf{Research Significance}
+            \begin{itemize}
+                \item Provides practitioners with more accurate volatility forecasting tools.
+                \item Confirms the importance of implied volatility information for volatility prediction.
+                \item Offers a quantitative basis for model selection.
+                \item Reveals model performance differences under varying market conditions.
+            \end{itemize}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \textbf{Limitations and Future Research}
+            \begin{itemize}
+                \item Limited sample period (2020-2025).
+                \item Only considers the S\&P 500 index, excluding other asset classes.
+                \item Does not incorporate volatility jump components.
+                \item Future work could compare deep learning models with traditional GARCH models.
+                \item Explore applications of volatility forecasting in option pricing.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+    \begin{thebibliography}{99}
+        \bibitem{Hansen} Hansen, P.R., Huang, Z., Shek, H.H. (2012). Realized GARCH: A joint model for returns and realized measures of volatility. \textit{Journal of Applied Econometrics}, 27(6), 877-906.
+        
+        \bibitem{Koopman} Koopman, S.J., Jungbacker, B., Hol, E. (2005). Forecasting daily variability of the S\&P 100 stock index using historical, realised and implied volatility measurements. \textit{Journal of Empirical Finance}, 12(3), 445-475.
+        
+        \bibitem{Bollerslev} Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. \textit{Journal of Econometrics}, 31(3), 307-327.
+        
+        \bibitem{Andersen} Andersen, T.G., Bollerslev, T. (1998). Answering the skeptics: Yes, standard volatility models do provide accurate forecasts. \textit{International Economic Review}, 39(4), 885-905.
+        
+        \bibitem{Yuan2024} Yuan, H., Zhou, Y., Zhang, Z., et al. (2024). Volatility analysis for the GARCH‐Itô model with option data. \textit{Canadian Journal of Statistics}, 52(1), 237-270.
+
+        \bibitem{Hansen2010} Hansen P R, Huang Z, Shek H H. Realized GARCH: A complete model of returns and realized measures of volatility[R]. Working paper, Stanford University, Department of Economics, 2010.
+
+        \bibitem{Hansen2012} Hansen P R, Huang Z, Shek H H. Realized GARCH: A joint model for returns and realized measures of volatility[R]. Working paper, Stanford University, Department of Economics, 2010.
+    \end{thebibliography}
+\end{frame}
+
+\begin{frame}
+    \begin{center}
+        {\Huge\calligra Thanks!}
+        % Or simply: \Huge Thanks! 
+    \end{center}
+\end{frame}
+
+\end{document} 

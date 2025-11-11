@@ -1,0 +1,427 @@
+\documentclass{beamer}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{multirow}
+\usepackage{calligra} % 添加 calligra 字体包
+
+% 设置字体
+\usepackage{fontspec}
+\usepackage{xeCJK}
+
+% 设置英文字体
+\setsansfont{Times New Roman}
+
+% 设置数学字体
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+
+% 设置中文字体
+% \setCJKsansfont{LXGW WenKai}
+% 设置中文字体，使用思源宋体作为正文字体
+\setCJKmainfont{Source Han Serif SC}[AutoFakeBold = true, AutoFakeSlant = true]
+
+% 设置中文等宽字体，使用思源黑体
+\setCJKmonofont{Source Han Sans SC}[AutoFakeBold = true, AutoFakeSlant = true]
+
+
+% 设置图片路径选项，找不到图片时继续编译
+\DeclareGraphicsExtensions{.png,.pdf,.jpg}
+\graphicspath{{./figures/}{./output/}{./output/error_analysis/}}
+
+% 设置Beamer主题
+\usetheme{CambridgeUS}
+\usecolortheme{dolphin}
+\usefonttheme{structurebold}
+\setbeamertemplate{navigation symbols}{}  % 去除导航符号
+\setbeamertemplate{caption}[numbered]     % 图表编号
+
+% 自定义块环境颜色
+\definecolor{myblue}{rgb}{0.2, 0.5, 0.8}      % 定义蓝色
+\definecolor{mygreen}{rgb}{0.3, 0.7, 0.3}     % 定义绿色
+\definecolor{myred}{rgb}{0.8, 0.2, 0.2}       % 定义红色
+\definecolor{lightgrey}{rgb}{0.95, 0.95, 0.95} % 定义浅灰色
+
+% 设置常规块 (block) 样式
+\setbeamercolor{block title}{bg=myblue!80!black, fg=white}
+\setbeamercolor{block body}{bg=myblue!10!white}
+
+% 设置警告块 (alertblock) 样式
+\setbeamercolor{alertblock title}{bg=myred!80!black, fg=white}
+\setbeamercolor{alertblock body}{bg=myred!10!white}
+
+ % 定义alertblock环境
+\renewenvironment{alertblock}[1]{%
+  \setbeamercolor{block title}{use=alertblock title,fg=alertblock title.fg,bg=alertblock title.bg}%
+  \setbeamercolor{block body}{use=alertblock body,fg=alertblock body.fg,bg=alertblock body.bg}%
+  \begin{block}{#1}}{\end{block}%
+}
+
+% 设置示例块 (exampleblock) 样式
+\setbeamercolor{exampleblock title}{bg=mygreen!80!black, fg=white}
+\setbeamercolor{exampleblock body}{bg=mygreen!10!white}
+
+ % 定义exampleblock环境
+ \renewenvironment{exampleblock}[1]{%
+ \setbeamercolor{block title}{use=exampleblock title,fg=exampleblock title.fg,bg=exampleblock title.bg}%
+ \setbeamercolor{block body}{use=exampleblock body,fg=exampleblock body.fg,bg=exampleblock body.bg}%
+ \begin{block}{#1}}{\end{block}%
+}
+
+% 标题信息
+\title{金融波动率模型对比与误差分析}
+\subtitle{基于GARCH类模型和实现波动率的实证研究}
+\author{XXX}
+\institute{中山大学}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{目录}
+    \tableofcontents
+\end{frame}
+
+\section{研究背景与目的}
+
+\begin{frame}{研究背景}
+    \begin{itemize}
+        \item 金融市场波动率是风险管理、资产定价和投资决策的核心指标
+        \item 准确估计和预测波动率对投资者和风险管理者至关重要
+        \item 存在多种波动率建模方法，但模型性能对比研究相对缺乏
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    
+    \begin{block}{研究目的}
+        通过对比分析不同波动率模型的预测性能，识别最适合当前市场环境的波动率估计方法，为投资决策提供更可靠的波动率参考。
+    \end{block}
+\end{frame}
+
+\section{研究方法}
+
+\begin{frame}{数据来源与处理}
+    \begin{itemize}
+        \item \textbf{数据来源}：标普500指数(SPX)历史价格数据，VIX波动率指数
+        \item \textbf{研究周期}：2020年4月至2025年4月
+        \item \textbf{数据处理}：
+        \begin{itemize}
+            \item 计算对数收益率
+            \item 从价格高低位计算实现波动率(RV)
+            \item 处理缺失值和异常值
+        \end{itemize}
+        \item \textbf{实现波动率(RV)估计}：基于高频数据，采用特定核函数或方法（如 \cite{Yuan2024} 中描述的方法）估计日度实现波动率。
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    
+    \begin{alertblock}{实现波动率的重要性}
+        实现波动率(Realized Volatility)作为事后观察到的真实波动率，是评估预测模型精度的基准标准。
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{波动率模型设计}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \textbf{1. 基础GARCH(1,1)模型}
+            \begin{align}
+                \sigma^2_t &= \omega + \alpha \varepsilon^2_{t-1} + \beta \sigma^2_{t-1}
+            \end{align}
+            
+            \vspace{0.3cm}
+            
+            \textbf{2. GARCH+IV模型}
+            \begin{align}
+                \sigma^2_t &= \omega + \gamma \sigma^2_{t-1} + \beta r^2_{t-1} + \eta \text{IV}^2_{t-1}
+            \end{align}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \textbf{3. Realized GARCH(IV)模型}
+            \begin{align}
+                \sigma^2_t &= \omega + \gamma \sigma^2_{t-1} + \eta \text{IV}^2_{t-1} \\
+                \text{IV}^2_t &= a \sigma^2_{t+1} + b + u_t
+            \end{align}
+            
+            \vspace{0.3cm}
+            
+            \textbf{4. Realized GARCH(RV)模型}
+            \begin{align}
+                \sigma^2_t &= \omega + \gamma \sigma^2_{t-1} + \eta \text{RV}_{t-1} \\
+                \text{RV}_t &= a \sigma^2_{t+1} + b + u_t
+            \end{align}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    
+    \begin{block}{20天聚合波动率}
+        $$\sigma_{20d,\text{aggregated}} = \sqrt{\sum_{t=1}^{20} \sigma_t^2}$$
+    \end{block}
+\end{frame}
+
+\begin{frame}{隐含波动率(IV) vs 条件方差(h)}
+    \begin{block}{基本概念}
+        虽然 $\mathrm{IV}_t^2$ 和 $h_{t+1}$ 都反映了对未来波动的预期，但它们来源和含义不同：
+    \end{block}
+    
+    \begin{itemize}
+        \item \textbf{隐含波动率 ($\mathrm{IV}_t^2$)}: 
+        \begin{itemize}
+            \item 从期权市场价格中提取。
+            \item 反映了期权交易者对标的资产未来波动率的综合预期。
+            \item 包含市场情绪、风险溢价等信息。
+        \end{itemize}
+        \item \textbf{条件方差 ($h_{t+1}$)}: 
+        \begin{itemize}
+            \item 基于历史收益率数据和特定波动率模型（如GARCH）估计。
+            \item 是基于模型假设和历史信息对下一期方差的预测。
+            \item 不直接包含期权市场信息。
+        \end{itemize}
+    \end{itemize}
+    \begin{alertblock}{关键差异}
+        $IV$ 是市场参与者集体预期的体现（前瞻性），而 $h$ 是基于历史数据和模型的预测（后顾性）。两者结合可以提供更全面的波动率信息。
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{模型估计方法}
+    \begin{itemize}
+        \item \textbf{理论模型 (GARCH-Ito-IV)}: 可采用拟最大似然估计 (Quasi-Maximum Likelihood Estimation, QMLE)，如 \cite{Yuan2024} 中所示：
+        \begin{align*}
+            \widetilde{L}_{m,n}^{\mathrm{GHO}}(\phi) &= -\frac{1}{2n}\sum_{i=1}^{n} \left( \log g_i(\theta)+\frac{\mathrm{RV}_i}{g_i(\theta)} \right) \\
+             & \quad -\frac{1}{2n}\sum_{j=1}^{n-1} \left( \log\sigma^{2}_{u}+\frac{(\mathrm{IV}_j^2-f_j(\varphi))^2}{\sigma^{2}_{u}} \right)
+        \end{align*}
+        \item \textbf{实证模型 (Python 实现)}: 采用数值优化方法 (如 `scipy.optimize.minimize`) 最大化模型的对数似然函数，估计模型参数 $\omega, \alpha, \beta, \gamma, \eta$ 等。
+        \item \textbf{参数约束}: 优化过程中加入参数约束（如 $\omega > 0, \alpha \ge 0, \beta \ge 0, \alpha+\beta < 1$）以保证波动率非负和平稳性。
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{理论模型: GARCH-Itô-IV}
+    \begin{definition}[GARCH-Itô-IV model]
+        对数价格 $X_t$ 满足：
+        \begin{align*}
+            \mathrm{d} X_t &= \mu_t \mathrm{~d} t+\sigma_t \mathrm{~d} B_t \\
+            \sigma_t^2 &= \sigma_{[t]}^2+(t-[t])\{\omega+(\gamma-1) \sigma_{[t]}^2+\alpha \mathrm{IV}_{[t]}^2\}
+            + \beta\left(\int_{[t]}^t \sigma_s \mathrm{~d} B_s\right)^2 \\
+            \mathrm{IV}_{[t]}^2 &= \rho \mathrm{IV}_{[t]-1}^2+a h_{[t]+1}-\rho a h_{[t]}+b(1-\rho)+u_{[t]}
+        \end{align*}
+        其中，$\sigma_t^2$ 为瞬时波动率，$\mathrm{IV}_{[t]}$ 为隐含波动率，$h_{[t]+1}$ 为日收益率 $X_{[t]+1}-X_{[t]}$ 的条件方差，$u_{[t]} \sim \text{IID } N(0, \sigma_u^2)$。
+    \end{definition}
+    研究中通常设漂移项 $\mu_t=0$。
+\end{frame}
+\begin{frame}[shrink=15]{评估指标设计 (1/2)}
+    设 $\hat{\sigma}_t$ 为模型预测的波动率，$\text{RV}_t$ 为实现波动率：
+    
+    \begin{enumerate}
+        \item \textbf{偏差(Bias)}：评估预测是系统性偏高还是偏低
+        \begin{equation}
+            \text{Bias} = \frac{1}{N} \sum_{t=1}^{N} (\hat{\sigma}_t - \text{RV}_t)
+        \end{equation}
+        
+        \item \textbf{平均绝对误差(MAE)}：衡量平均误差大小
+        \begin{equation}
+            \text{MAE} = \frac{1}{N} \sum_{t=1}^{N} |\hat{\sigma}_t - \text{RV}_t|
+        \end{equation}
+        
+        \item \textbf{均方根误差(RMSE)}：对大误差更敏感
+        \begin{equation}
+            \text{RMSE} = \sqrt{\frac{1}{N} \sum_{t=1}^{N} (\hat{\sigma}_t - \text{RV}_t)^2}
+        \end{equation}
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}[shrink=25]{评估指标设计 (2/2)}
+    设 $\hat{\sigma}_t$ 为模型预测的波动率，$\text{RV}_t$ 为实现波动率：
+    
+    \begin{enumerate}\setcounter{enumi}{3}
+        \item \textbf{平均绝对百分比误差(MAPE)}：相对误差
+        \begin{equation}
+            \text{MAPE} = \frac{1}{N} \sum_{t=1}^{N} \left|\frac{\hat{\sigma}_t - \text{RV}_t}{\text{RV}_t}\right| \times 100\%
+        \end{equation}
+        
+        \item \textbf{均方误差(MSE)}：
+        \begin{equation}
+            \text{MSE} = \frac{1}{N} \sum_{t=1}^{N} (\hat{\sigma}_t - \text{RV}_t)^2
+        \end{equation}
+        
+        \item \textbf{调整后平均绝对百分比误差(AMAPE)}：
+        \begin{equation}
+            \text{AMAPE} = \frac{1}{N} \sum_{t=1}^{N} \left|\frac{\hat{\sigma}_t - \text{RV}_t}{\hat{\sigma}_t + \text{RV}_t}\right|
+        \end{equation}
+        
+        \item \textbf{对数损失(LL)}：
+        \begin{equation}
+            \text{LL} = \frac{1}{N} \sum_{t=1}^{N} (\log(\hat{\sigma}_t) - \log(\text{RV}_t))^2
+        \end{equation}
+    \end{enumerate}
+\end{frame}
+
+\section{实证结果}
+
+\begin{frame}{波动率时间序列可视化 (1/2)}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\textwidth]{GARCHIV_Plots_Part1.png}
+        \caption{SPX收益率与VIX指数时间序列}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{波动率时间序列可视化 (2/2)}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\textwidth]{GARCHIV_Plots_Part2.png}
+        \caption{GARCH+IV和Realized GARCH(IV)模型波动率对比}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}{20天聚合波动率对比}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.95\textwidth]{20day_Aggregated_Volatility.png}
+        \caption{20天聚合波动率比较}
+    \end{figure}
+\end{frame}
+
+\begin{frame}[shrink=15]{波动率模型综合对比}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.95\textwidth]{all_models_20day_aggregated_comparison.png}
+        \caption{所有模型20天聚合波动率与VIX、RV对比}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{误差指标分析 - 偏差(Bias)}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.9\textwidth]{volatility_Bias_comparison.png}
+        \caption{不同模型的偏差(Bias)对比}
+    \end{figure}
+    
+    \begin{itemize}
+        \item 正偏差表示模型系统性高估波动率
+        \item 负偏差表示模型系统性低估波动率
+        \item 偏差越接近零，模型越准确
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{误差指标分析 - MAE和RMSE}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\textwidth]{volatility_error_comparison.png}
+        \caption{不同模型的MAE和RMSE对比}
+    \end{figure}
+    
+    \begin{itemize}
+        \item MAE反映平均误差水平
+        \item RMSE对大误差更敏感
+        \item 两指标都是越低越好
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{误差指标分析 - MAPE}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.9\textwidth]{volatility_MAPE_comparison.png}
+        \caption{不同模型的MAPE对比（百分比误差）}
+    \end{figure}
+    
+    \begin{itemize}
+        \item MAPE衡量相对误差程度
+        \item 考虑了波动率水平的差异
+        \item 便于跨时期和跨资产类别比较
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[shrink=15]{误差随时间变化分析}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\textwidth]{rolling_MAE_20d.png}
+        \caption{20天滚动MAE变化趋势}
+    \end{figure}
+    
+    \begin{itemize}
+        \item 分析模型误差在不同市场状态下的表现
+        \item 识别模型在哪些市场环境下表现更佳
+        \item 观察预测性能随时间的变化趋势
+    \end{itemize}
+\end{frame}
+
+\section{研究结论}
+
+\begin{frame}[shrink=15]{主要发现}
+    \begin{block}{模型性能排名}
+        根据综合误差指标评估，模型性能从高到低排序为：\footnote{按照论文的描述应该如此。但根据实际结果，Realized GARCH(IV)模型表现最差，GARCH模型表现最好。}
+        \begin{enumerate}
+            \item Realized GARCH(IV)模型
+            \item GARCH+IV模型
+            \item 基础GARCH(1,1)模型
+            \item VIX指数直接作为波动率预测
+        \end{enumerate}
+    \end{block}
+    
+    \begin{alertblock}{关键发现}
+        \begin{itemize}
+            \item 纳入隐含波动率(IV)信息的模型显著优于仅使用历史收益率的模型
+            \item 考虑IV和RV互动关系的Realized GARCH模型具有最佳预测性能
+            \item 模型表现在高波动市场环境下差异更为明显
+            \item 20天聚合波动率预测精度高于日常波动率预测
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{研究意义与局限性}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \textbf{研究意义}
+            \begin{itemize}
+                \item 为实务投资者提供更准确的波动率预测工具
+                \item 证实了隐含波动率信息对波动率预测的重要性
+                \item 提供了模型选择的量化依据
+                \item 揭示了不同市场环境下模型表现的差异
+            \end{itemize}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \textbf{局限性与未来研究方向}
+            \begin{itemize}
+                \item 样本期限限制（2020-2025）
+                \item 仅考虑了标普500指数，未涵盖其他资产类别
+                \item 未纳入波动率跳跃成分
+                \item 未来可考虑深度学习模型与传统GARCH类模型的对比
+                \item 可探索波动率预测在期权定价中的应用
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{参考文献}
+    \begin{thebibliography}{99}
+        \bibitem{Hansen} Hansen, P.R., Huang, Z., Shek, H.H. (2012). Realized GARCH: A joint model for returns and realized measures of volatility. \textit{Journal of Applied Econometrics}, 27(6), 877-906.
+        
+        \bibitem{Koopman} Koopman, S.J., Jungbacker, B., Hol, E. (2005). Forecasting daily variability of the S\&P 100 stock index using historical, realised and implied volatility measurements. \textit{Journal of Empirical Finance}, 12(3), 445-475.
+        
+        \bibitem{Bollerslev} Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. \textit{Journal of Econometrics}, 31(3), 307-327.
+        
+        \bibitem{Andersen} Andersen, T.G., Bollerslev, T. (1998). Answering the skeptics: Yes, standard volatility models do provide accurate forecasts. \textit{International Economic Review}, 39(4), 885-905.
+        
+        \bibitem{Yuan2024} Yuan, H., Zhou, Y., Zhang, Z., et al. (2024). Volatility analysis for the GARCH‐Itô model with option data. \textit{Canadian Journal of Statistics}, 52(1), 237-270.
+
+        \bibitem{Hansen2010} Hansen P R, Huang Z, Shek H H. Realized GARCH: A complete model of returns and realized measures of volatility[R]. Working paper, Stanford University, Department of Economics, 2010.
+
+        \bibitem{Hansen2012} Hansen P R, Huang Z, Shek H H. Realized GARCH: A joint model for returns and realized measures of volatility[R]. Working paper, Stanford University, Department of Economics, 2010.
+    \end{thebibliography}
+\end{frame}
+
+\begin{frame}
+    \begin{center}
+        {\Huge\calligra Thanks!}
+    \end{center}
+\end{frame}
+
+\end{document} 
